@@ -26,7 +26,7 @@ Si ja teniu una base de dades de notes (`gradebook.db`) d'abans, cal actualitzar
 
 ## Creació d'un curs
 
-Una carpeta per a cada curs, on es guarden les tasques i les entregues:
+Una carpeta per a cada curs, on es guarden les tasques i les entregues. Engegueu el JupyterLab en aquesta carpeta i, al menú, **Nbgrader → Set Up the Course for Moodle…**: el diàleg demana l'idioma i el nom del curs, i escriu els fitxers (si ja hi ha configuració o capçalera, no hi toca, tret que marqueu *Replace*). Els botons del Moodle del formgrader apareixen d'immediat, sense reiniciar. O bé, amb ordres:
 
 ```
 $ nbgrader moodle_init AlgebraLineal
@@ -66,7 +66,7 @@ Podeu comprovar que una tasca funciona tal com la voleu posant-hi dins una soluc
    - `exports/Examen.csv` → per pujar com *Puja un full de qualificació*.
    - `exports/Examen_feedback.zip` → per pujar com *Penja múltiples fitxers de retroacció en un zip*.
 
-Tot el cicle es fa al navegador (el formgrader i la pàgina del Campus Virtual); l'única cosa que no, és preparar el curs un cop (`nbgrader moodle_init`, que es pot escriure al terminal del JupyterLab). Els fitxers passen entre el Campus Virtual i el formgrader per la carpeta de baixades del navegador.
+Tot el cicle es fa al navegador, també la preparació del curs (el formgrader i la pàgina del Campus Virtual). Els fitxers passen entre el Campus Virtual i el formgrader per la carpeta de baixades del navegador.
 
 ### O amb ordres
 
