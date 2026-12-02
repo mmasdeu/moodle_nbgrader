@@ -61,10 +61,12 @@ Podeu comprovar que una tasca funciona tal com la voleu posant-hi dins una soluc
 ### Amb el formgrader
 
 5. A la fila de la tasca, **Moodle: import**: trieu el zip i el full (CSV). L'hora de cada tramesa es pot llegir del full ("Time of the submissions" → *From the worksheet*): així funcionen les penalitzacions per entrega tardana (vegeu les notes).
-6. El botó del pas següent (*Autograde submissions*) corregeix les trameses; hi podeu fer la part manual de la correcció. Genereu la retroacció (*Generate feedback*).
-7. **Moodle: export** escriu les notes i la retroacció i en dona els enllaços:
+6. El botó del pas següent (*Autograde submissions*) du a la llista de trameses: **Autograde all** les corregeix totes, una darrere l'altra i amb el progrés; hi podeu fer també la part manual de la correcció.
+7. **Moodle: export** genera la retroacció i escriu les notes, i en dona els enllaços:
    - `exports/Examen.csv` → per pujar com *Puja un full de qualificació*.
    - `exports/Examen_feedback.zip` → per pujar com *Penja múltiples fitxers de retroacció en un zip*.
+
+Tot el cicle es fa al navegador (el formgrader i la pàgina del Campus Virtual); l'única cosa que no, és preparar el curs un cop (`nbgrader moodle_init`, que es pot escriure al terminal del JupyterLab). Els fitxers passen entre el Campus Virtual i el formgrader per la carpeta de baixades del navegador.
 
 ### O amb ordres
 
@@ -84,7 +86,7 @@ $ nbgrader moodle_export Examen               # --decimal=, si el Moodle vol com
 
 ## Notes
 
-- **Estudiants.** L'identificador d'un estudiant és el principi (7 caràcters, el NIU) de la columna *Número ID* del full; el nom és el *Nom complet*. Tots els participants del full queden a la base de dades. Si algú ha pujat més d'un fitxer, es recull el de nom més recent segons el full i el zip; si el quadern té un altre nom, és el quadern de la tasca (només si la tasca en té un).
+- **Estudiants.** L'identificador d'un estudiant és el principi (7 caràcters, el NIU) de la columna *Número ID* del full; el nom és el *Nom complet*. Tots els participants del full queden a la base de dades. Si un estudiant ha pujat més d'un quadern per a una tasca que en té un de sol, es recull el més recent (per la data que té al zip) i el missatge ho diu. Un quadern es recull amb el nom del quadern de la tasca, sigui quin sigui el nom del fitxer que ha pujat l'estudiant.
 - **Idioma del Moodle.** Es reconeixen les columnes del full en català, castellà i anglès (el català és el de la UAB; el castellà i l'anglès són els noms habituals del Moodle, cal comprovar-los). Si el vostre en té d'altres, es poden donar a `c.MoodleCollector.column_names` i `c.MoodleExportPlugin.column_names`; l'error explica quines columnes hi ha.
 - **Notes.** La nota que es torna al Moodle és la de la tramesa **després de la penalització per entrega tardana**, i mai menys de 0 (el Moodle no admet notes negatives, que les preguntes de test amb penalització poden donar). Es pot canviar el separador decimal.
 - **Entregues tardanes.** Per defecte no es llegeix l'hora del full i res no és tardà. Amb `timestamps=sheet` es llegeix la columna *Darrera modificació (tramesa)* (en el fus horari de qui l'ha baixada: `c.MoodleCollector.timezone`, per defecte `Europe/Madrid`) i es compta amb la data d'entrega de la tasca i el mètode de `c.LateSubmissionPlugin` (per exemple 10 % per dia).
