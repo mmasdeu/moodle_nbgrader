@@ -1,96 +1,95 @@
-# Funcionament de nbgrader i moodle_nbgrader.
+# nbgrader i moodle_nbgrader
 
-Per per correcció automàtica de notebooks de Jupyter. Adaptat a la Universitat Autònoma de Barcelona (UAB).
+Correcció automàtica de quaderns (*notebooks*) de Jupyter, integrada amb el Campus Virtual (Moodle) de la Universitat Autònoma de Barcelona (UAB).
 
-Aquestes instruccions han estat adaptades de <https://nbgrader.readthedocs.io/en/stable/user_guide/installation.html> i de <https://github.com/johnhw/moodle_nbgrader>.
+> **Novetat.** Tot el que feien els scripts d'aquest repositori (recollir les trameses del Moodle, tornar-hi les notes i la retroacció) ara ho fa **nbgrader**, en la versió amb suport de Moodle de <https://github.com/mmasdeu/nbgrader> (branca `plan-implementation`). Hi ha ordres noves, `nbgrader moodle_init`, `nbgrader moodle_collect` i `nbgrader moodle_export`, i uns botons al formgrader. L'script `moodle_nbgrader` d'aquest repositori només conserva les ordres antigues, que criden les noves. Aquestes instruccions han estat adaptades de <https://nbgrader.readthedocs.io/en/stable/user_guide/installation.html> i de <https://github.com/johnhw/moodle_nbgrader>.
 
 ## Instal·lació (només la primera vegada)
 
-### Instal·lació de NBGrader
+Cal l'nbgrader amb suport de Moodle, que s'instal·la des del codi (per això cal Node.js). Seguim les instruccions per a desenvolupadors de nbgrader, però amb aquest repositori:
 
-Cal fer servir el gestor de paquets del sistema, per instal·lar els paquests *Python*: `nbgrader`, `pdfkit` i `fire`. Tambés es pot fer amb `conda` o `mamba`:
 ```
-$ pip install pdfkit
-$ mamba install nbgrader fire 
+$ mamba create -n nbgrader -c conda-forge python nodejs -y
+$ mamba activate nbgrader
+
+$ git clone https://github.com/mmasdeu/nbgrader
+$ cd nbgrader
+$ git checkout plan-implementation
+$ pip install -e ".[dev,docs,tests]"
 ```
 
-### Instal·lació de moodle_nbgrader
+Per a les tasques amb Sage, cal tenir el nucli (*kernel*) de Sage al mateix entorn o disponible a Jupyter.
 
-Aquests scripts ens serveixen per interactuar amb cursos del Moodle.
+Si ja teniu una base de dades de notes (`gradebook.db`) d'abans, cal actualitzar-la un cop: `nbgrader db upgrade`.
 
-1. Descarreguem els scripts:
+**No cal clonar aquest repositori** (`moodle_nbgrader`) per treballar: les ordres són dins d'nbgrader. Només cal si voleu les ordres antigues (`python ~/moodle_nbgrader/moodle_nbgrader collect ...`); necessiten `pip install fire`.
 
-  `$ git clone https://github.com/mmasdeu/moodle_nbgrader.git ~/moodle_nbgrader`
+## Creació d'un curs
+
+Una carpeta per a cada curs, on es guarden les tasques i les entregues:
+
+```
+$ nbgrader moodle_init AlgebraLineal
+$ cd AlgebraLineal
+$ jupyter lab
+```
+
+`moodle_init` hi deixa la configuració de la UAB (`nbgrader_config.py`: els textos que veuen els estudiants en lloc de la solució, la capçalera `source/header.ipynb` amb el NOM, COGNOMS i NIU, i els botons del Moodle), la carpeta `imports/` i un `README.md` amb aquests passos. No esborra mai res: si ja hi ha configuració, no la canvia (amb `--force` la substitueix). Per a un curs en castellà o en anglès, `--language=es` o `--language=en`.
 
 ## Creació d'una tasca
 
-1. Anem a la carpeta on volem mantenir les diferents entregues
+1. Al JupyterLab, el menú *Nbgrader → Formgrader*.
+2. *+ Add new assignment...* (**no feu servir espais al nom!**). El llapis *Edit* fixa el nom i la data d'entrega.
+3. El botó *+ notebook* de la fila afegeix un quadern: buit, un exemple o l'**examen** de mostra (en català: *Examen en català*).
+4. Obriu el quadern i marqueu les cel·les amb el botó **Create assignment** de la barra d'eines (a cada cel·la apareix una etiqueta; un clic hi canvia el tipus, el nom i els punts). Una pregunta amb autocorrecció és **una sola cel·la**: la resposta, una línia `### AUTOGRADER TESTS` i les proves (també es poden amagar, `### BEGIN HIDDEN TESTS`); a l'estudiant li'n surten dues. Hi ha també preguntes de test.
+5. *Generate* genera la versió de l'estudiant, i *Preview* o el botó **Student view** del quadern la mostren.
+6. **Moodle: download** baixa la tasca generada (el quadern); pengeu-la al Campus Virtual.
 
-   ```
-   $ mkdir -p ~/AlgebraLineal
-   $ cd ~/AlgebraLineal
-   ```
+## Avaluació de proves
 
-2. Creem la configuració inicial, i hi copiem el fitxer inicial de configuració, adaptat a la UAB.
+Podeu comprovar que una tasca funciona tal com la voleu posant-hi dins una solució: creeu `submitted/JohnSmith/Examen/` amb el quadern, i feu `nbgrader autograde Examen` (veure el pas 6 de la secció següent).
 
-   ```
-   $ wget https://raw.githubusercontent.com/mmasdeu/moodle_nbgrader/master/nbgrader_config.py
-   $ wget https://raw.githubusercontent.com/mmasdeu/moodle_nbgrader/master/header.ipynb -P source/
-   $ jupyter lab (s'obre una finestra/pestanya al navegador)
-   ```
+## Correcció de la tasca
 
-3. Editem el fitxer `source/header.ipynb`, si volem.
-4. Cliquem el menú *NBgrader -> Formgrader* que ha aparegut.
-5. Cliquem *+ Add new assignment...* (**No feu servir espais al nom!**)
-6. Cliquem el llapis *Edit* per fixar el nom (la data d'entrega no es fa servir)
-7. Cliquem el nom  (a la columna *Name*), i afegim un document de Jupyter (New launcher + botó SageMath).
+### Al Campus Virtual
 
-Es poden afegir nous fitxers de Sage/Python. Cal anar a *View -> Cell Toolbar -> Create Assignment*
+1. *Visualitza totes les trameses*.
+2. *Acció de qualificar* → *Descarrega totes les trameses*. **Cal desactivar** l'opció **Descarrega les trameses en carpetes** (al final de la pàgina).
+3. Als *Paràmetres de la tasca*, dins *Tipus de retroacció*, habiliteu **Full de qualificació fora de línia** i **Fitxers de retroalimentació**.
+4. Baixeu també el full de qualificacions: *Descarrega el full de càlcul per qualificar*.
 
-8. Cliquem el botó per Generar la tasca: *Generate*.
-9. El podem veure clicant a *Preview*.
-10. Podem penjar al Moodle el fitxer resultant, que trobarem a la carpeta `releases/`.
+### Amb el formgrader
 
-### Avaluació de proves
+5. A la fila de la tasca, **Moodle: import**: trieu el zip i el full (CSV). L'hora de cada tramesa es pot llegir del full ("Time of the submissions" → *From the worksheet*): així funcionen les penalitzacions per entrega tardana (vegeu les notes).
+6. El botó del pas següent (*Autograde submissions*) corregeix les trameses; hi podeu fer la part manual de la correcció. Genereu la retroacció (*Generate feedback*).
+7. **Moodle: export** escriu les notes i la retroacció i en dona els enllaços:
+   - `exports/Examen.csv` → per pujar com *Puja un full de qualificació*.
+   - `exports/Examen_feedback.zip` → per pujar com *Penja múltiples fitxers de retroacció en un zip*.
 
-Podem avaluar una tasca per veure que funciona tal i com tenim previst. Per fer-ho, simplement cal
-crear un directori `~/AlgebraLineal/submitted/JohnSmith/Examen/` i posar-hi a dins el fitxer corresponent.
-L'avaluació automàtica es pot fer com en el pas 7 de la secció següent.
+### O amb ordres
 
-## Correcció de la tasca amb moodle_nbgrader
+Els mateixos passos, a la carpeta del curs:
 
-1. Al Campus Virtual, cliquem a *Visualitza totes les trameses*.
-2. *Acció de qualificar* -> *Descarrega totes les trameses*. **Cal desactivar** l'opció **Descarrega les trameses en carpetes** (al final de la pàgina).
-3. Als *Paràmetres de la Tasca* hem d'habilitar, dins la secció *Tipus de retroacció* les caselles **Full de qualificació fora de línia** i **Fitxers de retroalimentació**, i desabilitar les altres dues (Comentaris de retroalimentació i PDF amb comentaris).
-4. També hem de baixar el full de qualificacions: *Descarrega el full de càlcul per qualificar*.
-5. Copiem l'arxiu .zip i el full a `imports/`:
+```
+$ cp tasca.zip imports/Examen.zip
+$ cp full.csv  imports/Examen.csv
 
-   ```
-   $ mkdir -p ~/AlgebraLineal/imports
-   $ cp tasca.zip ~/AlgebraLineal/imports/Examen.zip
-   $ cp full.csv ~/AlgebraLineal/imports/Examen.csv
-   ```
+$ nbgrader moodle_collect Examen              # --timestamps=sheet per llegir les hores del full
+$ nbgrader autograde Examen
+$ nbgrader generate_feedback Examen
+$ nbgrader moodle_export Examen               # --decimal=, si el Moodle vol coma decimal
+```
 
-6. Generem els fitxers per avaluar
+(`--zip=` i `--csv=` permeten triar uns altres fitxers.)
 
-   `$ python ~/moodle_nbgrader/moodle_nbgrader collect Examen`
+## Notes
 
-7. Ara podem fer l'avaluació automàtica:
+- **Estudiants.** L'identificador d'un estudiant és el principi (7 caràcters, el NIU) de la columna *Número ID* del full; el nom és el *Nom complet*. Tots els participants del full queden a la base de dades. Si algú ha pujat més d'un fitxer, es recull el de nom més recent segons el full i el zip; si el quadern té un altre nom, és el quadern de la tasca (només si la tasca en té un).
+- **Idioma del Moodle.** Es reconeixen les columnes del full en català, castellà i anglès (el català és el de la UAB; el castellà i l'anglès són els noms habituals del Moodle, cal comprovar-los). Si el vostre en té d'altres, es poden donar a `c.MoodleCollector.column_names` i `c.MoodleExportPlugin.column_names`; l'error explica quines columnes hi ha.
+- **Notes.** La nota que es torna al Moodle és la de la tramesa **després de la penalització per entrega tardana**, i mai menys de 0 (el Moodle no admet notes negatives, que les preguntes de test amb penalització poden donar). Es pot canviar el separador decimal.
+- **Entregues tardanes.** Per defecte no es llegeix l'hora del full i res no és tardà. Amb `timestamps=sheet` es llegeix la columna *Darrera modificació (tramesa)* (en el fus horari de qui l'ha baixada: `c.MoodleCollector.timezone`, per defecte `Europe/Madrid`) i es compta amb la data d'entrega de la tasca i el mètode de `c.LateSubmissionPlugin` (per exemple 10 % per dia).
+- **Comprovat amb dades inventades.** Aquesta integració s'ha provat amb fitxers que imiten els del Campus Virtual, no amb una exportació real: comproveu el primer cop el full de notes abans de pujar-lo (en particular el format de les dates, el separador decimal i els noms de les columnes d'altres idiomes).
 
-   `$ nbgrader autograde Examen`
+## Ordres antigues
 
-8. Si cal, des de la interfície web fem la part manual de la correcció.
-9. Si no ho hem fet des de la interfície web, podem generar els fitxers de retroacció amb la comanda següent:
-
-   `$ nbgrader generate_feedback Examen`
-   
-11. Generem el fitxer de notes i el *zip* amb la retroacció:
-
-   ```
-   $ python ~/moodle_nbgrader/moodle_nbgrader gradesheet Examen
-   ```
-
-11. A la carpeta `exports/` hi trobarem els fitxers:
-
-    - `exports/Examen.csv` -> Per pujar com *Puja un full de qualificació*.
-    - `exports/Examen_feedback.zip` -> Per pujar com *Penja múltiples fitxers de retroacció en un zip*.
+`python moodle_nbgrader collect|gradesheet|release_zip` segueixen funcionant, i criden les ordres d'nbgrader (`moodle_collect`, `moodle_export`). El full de qualificació amb les notes és ara `exports/<tasca>.csv` i la retroacció `exports/<tasca>_feedback.zip` (abans, `feedback_<tasca>.zip`).
